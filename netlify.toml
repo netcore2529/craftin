@@ -1,0 +1,9 @@
+# The deployable site is the Vite + React app in frontend/.
+# The Express server in backend/ is not part of this build.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
