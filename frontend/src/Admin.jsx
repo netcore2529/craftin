@@ -82,7 +82,7 @@ function Editor({ onLogout }) {
       {T("ig", "Instagram link", false, c.site, site)}
       {T("map", "Google Maps directions link", false, c.site, site)}
       {T("address", "Address", true, c.site, site)}
-      <p style={{ fontSize: ".85rem" }}>Enquiry emails are sent to the address set as MAIL_TO on the server.</p>
+      <p style={{ fontSize: ".85rem" }}>Enquiries are delivered by FormSubmit to the inbox set in the website code (FORM_EMAIL), not to the email shown here.</p>
     </div>}
     {tab === 1 && <>
       <div className="adm-card">{T("hero", "Hero text", true)}</div>

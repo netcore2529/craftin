@@ -2,7 +2,6 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
-import nodemailer from "nodemailer";
 import jwt from "jsonwebtoken";
 import multer from "multer";
 import fs from "node:fs/promises";
@@ -10,37 +9,12 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
-const { PORT = 5000, CLIENT_ORIGIN, MAIL_TO = "craftincncstudio@gmail.com", SMTP_HOST = "smtp.gmail.com", SMTP_PORT = 465, SMTP_USER, SMTP_PASS, ADMIN_USER, ADMIN_PASSWORD, JWT_SECRET } = process.env;
+const { PORT = 5000, CLIENT_ORIGIN, ADMIN_USER, ADMIN_PASSWORD, JWT_SECRET } = process.env;
 const app = express();
 app.use(express.json({ limit: "20kb" }));
 app.use(cors({ origin: CLIENT_ORIGIN ? CLIENT_ORIGIN.split(",") : true }));
 
-const transporter = nodemailer.createTransport({ host: SMTP_HOST, port: Number(SMTP_PORT), secure: Number(SMTP_PORT) === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const clean = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
-
-app.post("/api/enquiry", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 }), async (req, res) => {
-  const b = req.body || {};
-  if (b.company) return res.json({ ok: true }); // honeypot: bots fill this
-  const name = clean(b.name, 100), phone = clean(b.phone, 30), email = clean(b.email, 120), subject = clean(b.subject, 120), message = clean(b.message, 3000);
-  if (!name || !message) return res.status(400).json({ error: "Name and enquiry are required." });
-  if (!phone && !email) return res.status(400).json({ error: "Please give a phone number or an email." });
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Email looks invalid." });
-  try {
-    await transporter.sendMail({
-      from: `"Craftin website" <${SMTP_USER}>`, to: MAIL_TO, replyTo: email || undefined,
-      subject: `Enquiry${subject ? " - " + subject : ""} from ${name}`,
-      text: `Name: ${name}\nPhone: ${phone}\nEmail: ${email}\nSubject: ${subject}\n\n${message}`,
-      html: `<p><b>Name:</b> ${esc(name)}<br><b>Phone:</b> ${esc(phone)}<br><b>Email:</b> ${esc(email)}<br><b>Subject:</b> ${esc(subject)}</p><p>${esc(message).replace(/\n/g, "<br>")}</p>`,
-    });
-    res.json({ ok: true });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "Could not send right now. Please call or WhatsApp us." });
-  }
-});
 
 // ---------- Admin: content + image uploads ----------
 const here = path.dirname(fileURLToPath(import.meta.url));

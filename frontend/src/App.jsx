@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext } from "react";
 import { NAV, DEFAULTS } from "./data.js";
-import { fetchContent, imgSrc, API } from "./content.js";
+import { fetchContent, imgSrc, FORMSUBMIT_URL } from "./content.js";
 import { WhatsApp, Instagram, MapPin, Phone } from "./icons.jsx";
 
 const Ctx = createContext(DEFAULTS);
@@ -30,11 +30,6 @@ function Header() {
 function Hero() {
   const { hero } = useC();
   return (<section className="hero" aria-label="Introduction" id="top">
-    <div className="glow" />
-    <svg className="jali" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><pattern id="lat" width="96" height="96" patternUnits="userSpaceOnUse"><path fill="#0a0a0a" fillRule="evenodd" d="M0 0H96V96H0Z M48 10L86 48L48 86L10 48Z M48 30L66 48L48 66L30 48Z" /></pattern></defs>
-      <rect width="100%" height="100%" fill="url(#lat)" />
-    </svg>
     <div className="wrap">
       <img className="herologo" alt="Craftin CNC Studio logo" src="/images/logo-light.png" />
       <h1>Design. Carve. Create.</h1>
@@ -103,7 +98,8 @@ const Faq = () => { const { faq: FAQ } = useC(); return (<section id="faq"><div 
 const Band = () => (<div className="band"><div className="wrap"><h2>Planning a carving or wall panel project?</h2><a className="btn" href="#contact">Enquire now</a></div></div>);
 
 function EnquiryForm() {
-  const [f, setF] = useState({ name: "", phone: "", email: "", subject: "", message: "", company: "" });
+  const blank = { name: "", phone: "", email: "", subject: "", message: "", _honey: "" };
+  const [f, setF] = useState(blank);
   const [st, setSt] = useState({ kind: "idle", text: "" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   async function submit(e) {
@@ -111,14 +107,23 @@ function EnquiryForm() {
     if (!f.name.trim()) return setSt({ kind: "error", text: "Please enter your name." });
     if (!f.phone.trim() && !f.email.trim()) return setSt({ kind: "error", text: "Please give a phone number or an email." });
     if (!f.message.trim()) return setSt({ kind: "error", text: "Please write your enquiry." });
+    if (f._honey) return; // honeypot: bots fill this
     setSt({ kind: "sending", text: "Sending..." });
     try {
-      const r = await fetch(`${API}/api/enquiry`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) });
+      const r = await fetch(FORMSUBMIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), subject: f.subject.trim(), message: f.message.trim(),
+          _subject: `Enquiry${f.subject.trim() ? " - " + f.subject.trim() : ""} from ${f.name.trim()}`,
+          _template: "table", _captcha: "false", _honey: "",
+        }),
+      });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "Something went wrong.");
+      if (!r.ok || d.success === "false" || d.success === false) throw new Error(d.message || "Something went wrong.");
       setSt({ kind: "ok", text: "Thank you. Your enquiry has been sent and we will get back to you soon." });
-      setF({ name: "", phone: "", email: "", subject: "", message: "", company: "" });
-    } catch (err) { setSt({ kind: "error", text: err.message }); }
+      setF(blank);
+    } catch (err) { setSt({ kind: "error", text: err.message || "Could not send right now. Please call or WhatsApp us." }); }
   }
   return (<form onSubmit={submit} noValidate>
     <label>Your name<input value={f.name} onChange={set("name")} autoComplete="name" required /></label>
@@ -128,9 +133,9 @@ function EnquiryForm() {
     </div>
     <label>Subject<input value={f.subject} onChange={set("subject")} placeholder="e.g. Stone mural 3004, pricing, catalogue" /></label>
     <label>Your enquiry<textarea rows={5} value={f.message} onChange={set("message")} placeholder="Design number, size, material and where it will be used" /></label>
-    <input value={f.company} onChange={set("company")} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
+    <input name="_honey" value={f._honey} onChange={set("_honey")} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
     <div className="send"><button className="btn" type="submit" disabled={st.kind === "sending"}>{st.kind === "sending" ? "Sending..." : "Submit"}</button></div>
-    <p className="status" role="status">{st.text}</p>
+    <p className={"status " + (st.kind === "ok" || st.kind === "error" ? st.kind : "")} role="status">{st.text}</p>
   </form>);
 }
 
