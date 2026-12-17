@@ -38,7 +38,7 @@ nav .btn{padding:9px 18px;opacity:1;background:var(--amber);color:#1b1209}
 .glow{position:absolute;inset:-20%;z-index:-2;background:radial-gradient(circle at 30% 40%,#f5cf7a 0,#d9a73f 18%,#8a6212 42%,transparent 70%);animation:sweep 18s ease-in-out infinite alternate}
 @keyframes sweep{to{transform:translate(32%,6%) scale(1.15)}}
 .jali{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 30%,rgba(10,10,10,.92) 82%)}
+.hero{background:var(--night) url(/images/banner-panel-4003.jpg) center top/auto 360px repeat}.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,10,10,.35) 0%,rgba(10,10,10,.55) 35%,rgba(10,10,10,.94) 82%)}
 .hero h1{font-size:clamp(3rem,10vw,7.5rem);font-weight:700;max-width:11ch}
 .hero p{max-width:46ch;margin:22px 0 30px;font-size:1.2rem;color:#e7dccb}
 .hero .acts{display:flex;gap:14px;flex-wrap:wrap}
@@ -113,3 +113,5 @@ input,select,textarea{font:inherit;padding:12px;border:1px solid var(--line);bor
 .status{font-size:.92rem;color:var(--muted);min-height:1.4em}
 footer{background:var(--night);color:#bfb29c;padding:34px 0;font-size:.92rem;text-align:center}
 footer a{color:var(--amber)}footer b{font-family:"Bricolage Grotesque",sans-serif;color:var(--on-night);font-size:1.1rem}
+
+.status.ok{color:#2e7d32}.status.error{color:#b33}
