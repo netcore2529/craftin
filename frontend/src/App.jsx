@@ -10,7 +10,7 @@ const Specs = ({ items }) => (<div className="specs">{items.map(([b, t]) => <div
 function TopBar() {
   const SITE = useC().site;
   return (<div className="top"><div className="wrap">
-    <div><span>Yelahanka, Bengaluru 560064</span><span className="r">Serving all of Bengaluru</span></div>
+   
     <div><span><a href={`tel:${SITE.tel[0]}`}>{SITE.phones[0]}</a></span><span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></span><span className="r" style={{ margin: 0 }}><a href={SITE.ig} target="_blank" rel="noopener noreferrer">@craftincncstudio</a></span></div>
   </div></div>);
 }
